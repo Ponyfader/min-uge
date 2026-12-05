@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9e4fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Min uge">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Min uge</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, venlig, personlig – en 12-årigs egen lommekalender
+   IDEA: en lille kalenderbog med farvede faneblade for skole, lektier og fritid
+   PICTURE: ugen som stak af dagkort; dagen som tidslinje med store tider
+   COLOUR and TYPE: selvvalgt blød baggrund, hvide kort, Nunito afrundet
+   LAYOUT: én kolonne til mobil, max 560px, bundnavigation med store knapper */
+:root{color-scheme:light dark;
+  --a:light-dark(#ece7fd,#1b1830);--b:light-dark(#f8f5ff,#24203d);
+  --ink:light-dark(#22213a,#f1effa);--soft:light-dark(#66637f,#b7b3cf);
+  --card:light-dark(rgba(255,255,255,.86),rgba(40,37,62,.86));--line:light-dark(#e3def3,#3a3658);
+  --accent:light-dark(#5b45d6,#a99bff);
+  --skole:light-dark(#2f6fd6,#7fb0ff);--lektie:light-dark(#c4700c,#ffb85c);
+  --fritid:light-dark(#c63f73,#ff8fb8);--andet:light-dark(#6b6a80,#b9b8cc);--pause:light-dark(#0e7f86,#6fd3d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-bg=hav]{--a:light-dark(#dcecfb,#13233a);--b:light-dark(#f2f8ff,#1a2d47)}
+:root[data-bg=fersken]{--a:light-dark(#fde5d6,#33201a);--b:light-dark(#fff6f0,#402a22)}
+:root[data-bg=rosa]{--a:light-dark(#fbe0ec,#331b29);--b:light-dark(#fff4f8,#422434)}
+:root[data-bg=sand]{--a:light-dark(#f2ead9,#2b2619);--b:light-dark(#fbf8f1,#363022)}
+:root[data-bg=nat]{--a:light-dark(#d9dbe6,#101322);--b:light-dark(#eef0f6,#191d30)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(170deg,var(--b),var(--a)) fixed;color:var(--ink);
+  font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 110px max(16px, env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+header .hi{flex:1}
+.hello{color:var(--soft);font-weight:700;font-size:15px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:15px;color:var(--soft);margin:22px 4px 8px;font-weight:800}
+.icon-btn{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.icon-btn svg{width:22px;height:22px}
+.weeknav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.weeknav .lbl{flex:1;text-align:center;font-weight:800}
+.weeknav .lbl small{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.pill{border:0;background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
+.day{display:flex;gap:14px;width:100%;text-align:left;border:0;background:var(--card);border-radius:20px;
+  padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);align-items:flex-start}
+.day.today{outline:3px solid var(--accent)}
+.day.past{opacity:.6}
+.date{width:46px;flex:none;text-align:center}
+.date b{display:block;font-size:26px;line-height:1.1}
+.date span{font-size:13px;color:var(--soft);font-weight:800}
+.sum{flex:1;display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.sum .line{font-size:15px;color:var(--soft)}
+.sum .free{color:var(--soft);font-style:italic}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.today-badge{font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.back{border:0;background:none;padding:8px 0;font-weight:800;color:var(--accent);min-height:44px}
+.tl{list-style:none;margin:0;padding:0}
+.ev{display:flex;gap:12px;align-items:stretch;margin-bottom:8px}
+.ev .t{width:54px;flex:none;text-align:right;padding-top:12px;white-space:nowrap}
+.ev .t b{display:block;font-size:17px}
+.ev .t small{color:var(--soft);font-size:13px}
+.ev .box{flex:1;border:0;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;
+  border-left:6px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.06);width:100%}
+.ev.pause .box{background:color-mix(in srgb,var(--pause) 13%,var(--card));padding:8px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ev.pause .box b{color:var(--pause)}
+.ev.pause .box span{color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap}
+.ev.pause .t{padding-top:8px}.ev.pause .t b{font-size:15px;color:var(--pause)}
+.plist{font-size:13px;color:var(--soft);font-weight:700;padding-left:16px;margin-top:-2px}
+.ev .title{font-weight:800;font-size:17px}
+.ev .kind{font-size:13px;font-weight:800;color:var(--c)}
+.ev .note{font-size:15px;margin-top:2px}
+.warn{font-size:14px;font-weight:700;color:light-dark(#9a3412,#ffb38a);margin-top:4px}
+.hw{display:block;width:100%;border:0;text-align:left;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px;
+  border-left:6px solid var(--lektie);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hw .subj{font-size:13px;font-weight:800;color:var(--lektie)}
+.hw .task{font-weight:800;font-size:17px}
+.hw .meta{color:var(--soft);font-size:15px}
+.empty{background:var(--card);border-radius:18px;padding:22px;text-align:center;color:var(--soft)}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:96px;border:0;border-radius:999px;background:var(--accent);color:#fff;
+  font-weight:800;padding:14px 20px;min-height:52px;box-shadow:0 6px 18px rgba(60,40,160,.35);display:flex;gap:8px;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:var(--card);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:200px;border:0;background:none;border-radius:14px;padding:8px;font-weight:800;color:var(--soft);
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{background:light-dark(#ece8ff,#3a3463);color:var(--accent)}
+dialog{border:0;border-radius:24px 24px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:light-dark(#fff,#24213a);color:var(--ink);
+  max-height:92vh}
+dialog::backdrop{background:rgba(20,16,40,.45)}
+.sheet{padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 14px;font-size:22px}
+label{display:block;font-weight:800;font-size:15px;margin:12px 0 4px}
+label small{color:var(--soft);font-weight:600}
+input,select,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fbfaff,#1c1a2e);min-height:48px}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{margin:0;flex:1}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;border:2px solid var(--line);font-weight:700}
+.seg input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.seg input:focus-visible+span{outline:3px solid var(--accent)}
+.check{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;cursor:pointer}
+.check input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--accent)}
+.check small{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.check:has(input:checked){border-color:var(--skole);background:color-mix(in srgb,var(--skole) 10%,transparent)}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{flex:1;border:0;border-radius:14px;padding:12px 16px;font-weight:800;min-height:50px;background:light-dark(#efedf7,#35314f)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.danger{background:none;color:light-dark(#b42318,#ff8a80);flex:0 0 auto}
+.alert{background:light-dark(#fff1e6,#4a2c1a);border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:700}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sw{border:3px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:none;min-height:70px;display:flex;flex-direction:column}
+.sw i{flex:1;display:block;min-height:44px}
+.sw span{font-size:14px;font-weight:700;padding:4px}
+.sw[aria-pressed=true]{border-color:var(--accent)}
+.hint{color:var(--soft);font-size:14px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#22213a;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;
+  display:flex;gap:12px;align-items:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5;max-width:calc(100% - 32px)}
+.toast button{border:0;background:#fff;color:#22213a;border-radius:10px;padding:8px 12px;font-weight:800}
+.banner{background:light-dark(#fff1e6,#4a2c1a);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin-bottom:12px}
+[hidden]{display:none!important}
+body.focus nav,body.focus .fab,body.focus #openSettings{display:none}
+body.focus .wrap{padding-bottom:40px}
+.lead{font-size:17px;margin:0 4px 16px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card label:first-child{margin-top:0}
+.daytabs{margin-bottom:12px}.daytabs span{background:var(--card)}
+.lrow{display:flex;gap:12px;align-items:center;padding:6px 0}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.lt{width:76px;flex:none}.lt b{display:block}.lt small{color:var(--soft);font-size:13px;white-space:nowrap}
+.lrow select,.lrow input{flex:1}
+.tbtn{width:92px;flex:none;border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
+.tbtn b{display:block}.tbtn small{color:var(--soft);font-size:13px;white-space:nowrap}
+.tbtn i,.prow i{font-style:normal;color:var(--accent);font-weight:800;font-size:12px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;border-radius:12px;margin:6px 0;
+  background:color-mix(in srgb,var(--pause) 13%,transparent);padding:8px 12px;min-height:44px;color:var(--pause);font-weight:800;font-size:15px}
+.prow .pt{color:var(--soft);font-size:14px}
+.prow .pt{white-space:nowrap}
+.prow+.lrow{border-top:1px dashed var(--line)}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hi"><div class="hello" id="hello">Hej</div><h1 id="title">Min uge</h1></div>
+    <button class="icon-btn" id="openSettings" aria-label="Indstillinger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+  <div class="banner" id="storageBanner" hidden>Denne browser kan ikke gemme. Dine ændringer forsvinder, når siden lukkes.</div>
+  <main id="view"></main>
+</div>
+<button class="fab" id="fab"><span aria-hidden="true">＋</span><span id="fabLbl">Ny aftale</span></button>
+<nav>
+  <button data-tab="week" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Uge</button>
+  <button data-tab="fritid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Fritid</button>
+  <button data-tab="hw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Lektier</button>
+</nav>
+<dialog id="sheet"><div class="sheet" id="sheetBody"></div></dialog>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Fortryd</button></div>
+
+<script>
+{
+// ---------- Små hjælpere ----------
+const KEY = 'min-uge-v1';
+const SUBJECTS = ['Dansk','Matematik','Engelsk','Tysk','Fransk','Natur/teknologi','Historie','Kristendom','Samfundsfag','Billedkunst','Musik','Idræt','Madkundskab','Håndværk og design','Klassens tid'];
+const DAYS = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
+const MONTHS = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const CATS = {skole:'Skole', fritid:'Fritid', andet:'Andet'};
+const BGS = [['lavendel','Lavendel','#ece7fd'],['hav','Hav','#dcecfb'],['fersken','Fersken','#fde5d6'],['rosa','Rosa','#fbe0ec'],['sand','Sand','#f2ead9'],['nat','Nat','#2a2e45']];
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const mondayOf = d => addDays(startOfDay(d), -((d.getDay()+6) % 7));
+const wd = d => (d.getDay()+6) % 7;                 // 0 = mandag
+const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const clock = t => t ? t.replace(':', '.') : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const longDate = d => `${cap(DAYS[wd(d)])} ${d.getDate()}. ${MONTHS[d.getMonth()]}`;
+const weekNo = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 3 - ((t.getUTCDay()+6) % 7));
+  const w1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - w1) / 864e5 - 3 + ((w1.getUTCDay()+6) % 7)) / 7); };
+const today = () => startOfDay(new Date());
+
+// ---------- Skema ----------
+// Standard-ringetider (8.00–14.00, 7. time til 14.45). Hver bruger kan rette dem i skemaeditoren.
+const DEFAULT_TIMES = [['08:00','08:45'],['08:45','09:30'],['10:00','10:45'],['10:45','11:30'],['12:15','13:00'],['13:15','14:00'],['14:00','14:45']];
+const emptyTimetable = n => Array.from({length: 5}, () => Array(n).fill(''));
+
+// Laver dagens liste: timerne med fag + pauser i hullerne mellem to timer.
+function scheduleFor(dayIdx) {
+  const subjects = (S.timetable || [])[dayIdx];
+  if (!subjects) return [];
+  const ls = subjects.map((s, i) => s && S.times[i] ? {start: S.times[i][0], end: S.times[i][1], subject: s, pause: false} : null).filter(Boolean);
+  const gap = i => toMin(ls[i].start) - toMin(ls[i-1].end);
+  const longest = Math.max(0, ...ls.map((_, i) => i ? gap(i) : 0));   // dagens længste pause kaldes spisepause
+  const out = [];
+  ls.forEach((l, i) => {
+    if (i > 0 && gap(i) >= 5)
+      out.push({start: ls[i-1].end, end: l.start, subject: gap(i) === longest && longest >= 30 ? 'Spisepause' : 'Frikvarter', pause: true});
+    out.push(l);
+  });
+  return out;
+}
+
+// ---------- Gem og hent ----------
+let storageOK = true;
+const fresh = () => ({name:'', bg:'lavendel', onboarded:false, events:[], homework:[], times: DEFAULT_TIMES.map(t => [...t]), timetable: emptyTimetable(DEFAULT_TIMES.length)});
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      return {...fresh(), ...JSON.parse(raw)};
+    }
+  } catch (e) { storageOK = false; }
+  return fresh();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; }
+  document.getElementById('storageBanner').hidden = storageOK;
+}
+let S = load();
+let ui = { tab:'week', weekStart: mondayOf(new Date()), day:null, introStep:1, skemaDay:0, timesOpen:false };
+
+// ---------- Kalenderlogik ----------
+// En aktivitet "hver uge" sker på samme ugedag som første gang, og alle uger derefter.
+const occursOn = (e, ds) => e.repeat === 'weekly' ? ds >= e.date && wd(parse(ds)) === wd(parse(e.date)) : e.date === ds;
+const eventsOn = ds => S.events.filter(e => occursOn(e, ds)).sort((a, b) => toMin(a.start) - toMin(b.start));
+// En udflugt o.l. kan erstatte hele skoledagen. Så vises det normale skema ikke den dag.
+const replacerOn = ds => S.events.find(e => e.replacesSchool && e.repeat !== 'weekly' && e.date === ds);
+function itemsFor(dateStr) {
+  const d = parse(dateStr);
+  const school = replacerOn(dateStr) ? [] : scheduleFor(wd(d)).map(l => ({...l, kind: l.pause ? 'pause' : 'skole'}));
+  const evs = eventsOn(dateStr).map(e => ({...e, kind:'event'}));
+  return [...school, ...evs].sort((a, b) => toMin(a.start) - toMin(b.start));
+}
+const span = x => [toMin(x.start), x.end ? toMin(x.end) : toMin(x.start) + 1];
+function conflicts(ev, ignoreId, onDate = ev.date) {
+  const [s, e] = span(ev);
+  return itemsFor(onDate).filter(x => x.kind !== 'pause' && !((ev.replacesSchool || ev.cat === 'skole') && x.kind === 'skole') && !(x.id && (x.id === ignoreId || x.id === ev.id)))
+    .filter(x => { const [xs, xe] = span(x); return s < xe && xs < e; });
+}
+function normalSchoolHours(d) {
+  const ls = scheduleFor(wd(d)).filter(l => !l.pause);
+  return ls.length ? [ls[0].start, ls[ls.length-1].end] : null;
+}
+const schoolHours = d => replacerOn(ymd(d)) ? null : normalSchoolHours(d);
+
+// ---------- Visninger ----------
+const $view = document.getElementById('view');
+function render() {
+  document.getElementById('hello').textContent = S.name ? `Hej ${S.name}` : 'Hej';
+  document.documentElement.dataset.bg = S.bg || 'lavendel';
+  // Intro og skemaeditor vises uden bundmenu, så man kan koncentrere sig om én ting.
+  const focus = !S.onboarded || ui.tab === 'skema';
+  document.body.classList.toggle('focus', focus);
+  document.getElementById('storageBanner').hidden = storageOK;
+  if (!S.onboarded) return ui.introStep === 2 ? renderSkema(true) : renderIntro();
+  if (ui.tab === 'skema') return renderSkema(false);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.tab === ui.tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  document.getElementById('fabLbl').textContent = ui.tab === 'hw' ? 'Ny lektie' : ui.tab === 'fritid' ? 'Ny aktivitet' : 'Ny aftale';
+  document.getElementById('storageBanner').hidden = storageOK;
+  if (ui.tab === 'hw') return renderHw();
+  if (ui.tab === 'fritid') return renderFritid();
+  if (ui.day) return renderDay();
+  renderWeek();
+}
+
+function renderWeek() {
+  document.getElementById('title').textContent = 'Min uge';
+  const ws = ui.weekStart, we = addDays(ws, 6), t = ymd(today());
+  const isNow = ymd(ws) === ymd(mondayOf(new Date()));
+  const range = ws.getMonth() === we.getMonth() ? `${ws.getDate()}.–${we.getDate()}. ${MONTHS[we.getMonth()]}` : `${ws.getDate()}. ${MONTHS[ws.getMonth()].slice(0,3)} – ${we.getDate()}. ${MONTHS[we.getMonth()].slice(0,3)}`;
+  let html = `<div class="weeknav view">
+    <button class="icon-btn" data-week="-1" aria-label="Forrige uge">‹</button>
+    <div class="lbl">Uge ${weekNo(ws)}<small>${range}</small></div>
+    <button class="icon-btn" data-week="1" aria-label="Næste uge">›</button></div>`;
+  if (!isNow) html += `<p style="text-align:center;margin:-4px 0 12px"><button class="pill" data-week="0">Tilbage til denne uge</button></p>`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), ds = ymd(d), sh = schoolHours(d);
+    const evs = eventsOn(ds);
+    const hw = S.homework.filter(h => h.due === ds);
+    const lines = [];
+    if (sh) {
+      lines.push(`<span class="tag" style="--c:var(--skole)"><span class="dot"></span>Skole ${clock(sh[0])}–${clock(sh[1])}</span>`);
+      const ps = scheduleFor(i).filter(l => l.pause);
+      if (ps.length) lines.push(`<span class="tag" style="--c:var(--pause)"><span class="dot"></span>Pauser ${ps.map(p => `${clock(p.start)}–${clock(p.end)}`).join(' · ')}</span>`);
+    }
+    evs.forEach(e => lines.push(`<span class="tag" style="--c:var(--${e.cat})"><span class="dot"></span>${clock(e.start)} ${esc(e.title)}${e.replacesSchool && e.repeat !== 'weekly' ? ' (i stedet for skole)' : ''}</span>`));
+    if (hw.length) lines.push(`<span class="tag" style="--c:var(--lektie)"><span class="dot"></span>${hw.length === 1 ? '1 lektie' : hw.length + ' lektier'} skal være færdig${hw.length === 1 ? '' : 'e'}</span>`);
+    if (!lines.length) lines.push(`<span class="free">Intet planlagt</span>`);
+    html += `<button class="day ${ds === t ? 'today' : ''} ${ds < t ? 'past' : ''}" data-day="${ds}">
+      <div class="date"><span>${DAYS[i].slice(0,3)}</span><b>${d.getDate()}</b></div>
+      <div class="sum"><div><b>${cap(DAYS[i])}</b>${ds === t ? '<span class="today-badge">I dag</span>' : ''}</div>${lines.join('')}</div></button>`;
+  }
+  $view.innerHTML = html;
+}
+
+function renderDay() {
+  const d = parse(ui.day);
+  document.getElementById('title').textContent = longDate(d);
+  const items = itemsFor(ui.day), hw = S.homework.filter(h => h.due === ui.day);
+  let html = `<div class="view"><button class="back" data-back>‹ Tilbage til ugen</button>`;
+  if (hw.length) html += `<h2>Skal være færdigt i dag</h2>` + hw.map(hwCard).join('');
+  html += `<h2>Dagens plan</h2>`;
+  const rep = replacerOn(ui.day);
+  if (rep) html += `<div class="banner">I dag er der ikke normal skole: ${esc(rep.title)} erstatter skoledagen.</div>`;
+  if (!items.length) html += `<div class="empty">Ingen skole og ingen aftaler. En fri dag!</div>`;
+  else html += `<ul class="tl">` + items.map(x => {
+    if (x.kind === 'pause') return `<li class="ev pause" style="--c:var(--pause)"><div class="t"><b>${clock(x.start)}</b></div><div class="box"><b>${esc(x.subject)}</b><span>${clock(x.start)}–${clock(x.end)} · ${toMin(x.end) - toMin(x.start)} min</span></div></li>`;
+    if (x.kind === 'skole') return `<li class="ev" style="--c:var(--skole)"><div class="t"><b>${clock(x.start)}</b><small>${clock(x.end)}</small></div><div class="box"><div class="kind">Skole</div><div class="title">${esc(x.subject)}</div></div></li>`;
+    const c = conflicts(x, null, ui.day);
+    return `<li class="ev" style="--c:var(--${x.cat})"><div class="t"><b>${clock(x.start)}</b><small>${x.end ? clock(x.end) : 'slut ?'}</small></div>
+      <button class="box" data-edit-ev="${x.id}"><div class="kind">${x.replacesSchool && x.repeat !== 'weekly' ? 'Erstatter skoledagen' : (CATS[x.cat] || 'Andet') + (x.repeat === 'weekly' ? ' · hver uge' : '')}</div><div class="title">${esc(x.title)}</div>
+      ${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}
+      ${c.length ? `<div class="warn">Overlapper med ${c.map(o => esc(o.title || o.subject)).join(', ')}</div>` : ''}</button></li>`;
+  }).join('') + `</ul>`;
+  $view.innerHTML = html + `</div>`;
+}
+
+function dueText(ds) {
+  const n = Math.round((parse(ds) - today()) / 864e5), d = parse(ds);
+  const when = n === 0 ? 'i dag' : n === 1 ? 'i morgen' : n < 0 ? `for ${-n} dag${n === -1 ? '' : 'e'} siden` : `om ${n} dage`;
+  return `${DAYS[wd(d)]} ${d.getDate()}. ${MONTHS[d.getMonth()]} · ${when}`;
+}
+const hwCard = h => `<button class="hw" data-edit-hw="${h.id}"><div class="subj">${esc(h.subject)}</div><div class="task">${esc(h.task)}</div>
+  <div class="meta">${h.amount ? esc(h.amount) + ' · ' : ''}Frist ${dueText(h.due)}</div></button>`;
+
+function renderHw() {
+  document.getElementById('title').textContent = 'Lektier';
+  const t = ymd(today()), tm = ymd(addDays(today(), 1)), wEnd = ymd(addDays(mondayOf(new Date()), 6));
+  const list = [...S.homework].sort((a, b) => a.due.localeCompare(b.due));
+  const groups = [['Frist er passeret', h => h.due < t], ['I dag og i morgen', h => h.due >= t && h.due <= tm],
+    ['Resten af ugen', h => h.due > tm && h.due <= wEnd], ['Senere', h => h.due > tm && h.due > wEnd]];
+  let html = '<div class="view">';
+  if (!list.length) html += `<div class="empty">Ingen lektier lige nu. Tryk på „Ny lektie“ for at tilføje en.</div>`;
+  groups.forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) html += `<h2>${name}</h2>` + g.map(hwCard).join(''); });
+  html += `<p class="hint">Når en lektie er lavet, kan du trykke på den og slette den.</p></div>`;
+  $view.innerHTML = html;
+}
+
+function renderFritid() {
+  document.getElementById('title').textContent = 'Fritid';
+  const t = ymd(today());
+  const fr = S.events.filter(e => e.cat === 'fritid');
+  const weekly = fr.filter(e => e.repeat === 'weekly').sort((a, b) => wd(parse(a.date)) - wd(parse(b.date)) || toMin(a.start) - toMin(b.start));
+  const once = fr.filter(e => e.repeat !== 'weekly' && e.date >= t).sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start));
+  const card = (e, when) => `<button class="hw" style="border-left-color:var(--fritid)" data-edit-ev="${e.id}">
+    <div class="subj" style="color:var(--fritid)">${when}</div><div class="task">${esc(e.title)}</div>
+    <div class="meta">${clock(e.start)}${e.end ? '–' + clock(e.end) : ''}${e.note ? ' · ' + esc(e.note) : ''}</div></button>`;
+  let html = '<div class="view">';
+  if (!weekly.length && !once.length) html += `<div class="empty">Ingen fritidsaktiviteter endnu. Tryk på „Ny aktivitet“ for at tilføje en.</div>`;
+  if (weekly.length) html += `<h2>Hver uge</h2>` + weekly.map(e => card(e, 'Hver ' + DAYS[wd(parse(e.date))])).join('');
+  if (once.length) html += `<h2>Kun én gang</h2>` + once.map(e => { const d = parse(e.date); return card(e, `${cap(DAYS[wd(d)])} ${d.getDate()}. ${MONTHS[d.getMonth()]}`); }).join('');
+  $view.innerHTML = html + '</div>';
+}
+
+// ---------- Intro (første gang appen åbnes) ----------
+function renderIntro() {
+  document.getElementById('title').textContent = 'Velkommen!';
+  document.getElementById('hello').textContent = 'Min uge';
+  $view.innerHTML = `<div class="view">
+    <p class="lead">Her kan du holde styr på dit skema, din fritid og dine lektier – samlet ét sted.</p>
+    <form id="introForm" class="card" autocomplete="off">
+      <label for="iName">Hvad hedder du?</label>
+      <input id="iName" maxlength="20" required value="${esc(S.name)}" placeholder="Dit fornavn">
+      <div class="actions"><button class="btn main">Næste</button></div>
+    </form>
+    <p class="hint">Du skal ikke oprette en konto eller bruge e-mail. Alt bliver gemt på din egen telefon.</p></div>`;
+  document.getElementById('introForm').addEventListener('submit', e => {
+    e.preventDefault();
+    S.name = document.getElementById('iName').value.trim();
+    ui.introStep = 2; save(); render(); window.scrollTo(0, 0);
+  });
+}
+
+// ---------- Skemaeditor ----------
+// Alle fag i alfabetisk rækkefølge (dansk sortering, så Æ, Ø og Å kommer til sidst).
+const allSubjects = () => [...new Set([...SUBJECTS, ...(S.timetable || []).flat().filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'da'));
+function renderSkema(intro) {
+  document.getElementById('title').textContent = 'Mit skema';
+  const d = ui.skemaDay || 0, subs = allSubjects();
+  const hm = t => clock(t);
+  let html = `<div class="view">`;
+  if (intro) html += `<p class="lead">Vælg fag for hver time. Er der ingen time, så vælg „Ingen time“. Du kan altid rette skemaet senere under tandhjulet.</p>`;
+  else html += `<p class="lead">Vælg fag for hver time. Tryk på et klokkeslæt for at rette det.</p>`;
+  html += `<div class="seg daytabs">${DAYS.slice(0, 5).map((n, i) =>
+    `<label style="--c:var(--accent)"><input type="radio" name="sday" value="${i}" ${i === d ? 'checked' : ''}><span>${cap(n.slice(0, 3))}</span></label>`).join('')}</div>
+    <div class="card">${S.times.map((t, i) => {
+      const v = S.timetable[d][i] || '';
+      const g = i ? toMin(t[0]) - toMin(S.times[i-1][1]) : 0;
+      const pauseRow = g >= 5 ? `<button type="button" class="prow" data-tpause="${i}"><span>${pauseName(i)}</span><span class="pt">${hm(S.times[i-1][1])}–${hm(t[0])} <i>Ret</i></span></button>` : '';
+      return pauseRow + `<div class="lrow"><button type="button" class="tbtn" data-tlesson="${i}"><b>${i + 1}. time</b><small>${hm(t[0])}–${hm(t[1])} <i>Ret</i></small></button>
+        <select data-cell="${i}" aria-label="${cap(DAYS[d])}, ${i + 1}. time">
+          <option value="" ${v ? '' : 'selected'}>Ingen time</option>
+          ${subs.map(s => `<option ${s === v ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          <option value="__andet">Andet fag …</option></select></div>`;
+    }).join('')}
+      <div class="actions"><button type="button" class="btn" id="addTime">＋ Tilføj en time</button>${S.times.length > 1 ? '<button type="button" class="btn" id="delTime">Fjern sidste time</button>' : ''}</div></div>
+    <p class="hint">Tider for timer og pauser er de samme alle dage.</p>
+    <div class="actions"><button type="button" class="btn main" id="skemaDone">${intro ? 'Færdig – vis min uge' : 'Færdig'}</button></div>
+    ${intro ? '<p style="text-align:center"><button type="button" class="back" id="skemaSkip">Spring over – jeg laver skemaet senere</button></p>' : ''}</div>`;
+  $view.innerHTML = html;
+
+  $view.querySelectorAll('input[name=sday]').forEach(r => r.onchange = () => { ui.skemaDay = +r.value; render(); });
+  $view.querySelectorAll('select[data-cell]').forEach(sel => sel.onchange = () => {
+    const i = +sel.dataset.cell;
+    if (sel.value === '__andet') {   // byt rullemenuen ud med et tekstfelt
+      const inp = document.createElement('input');
+      inp.placeholder = 'Skriv faget'; inp.maxLength = 30; sel.replaceWith(inp); inp.focus();
+      const commit = () => { if (inp.value.trim()) { S.timetable[d][i] = inp.value.trim(); save(); } render(); };
+      inp.addEventListener('change', commit); inp.addEventListener('blur', commit, {once: true});
+      return;
+    }
+    S.timetable[d][i] = sel.value; save();
+  });
+  $view.querySelectorAll('[data-tlesson]').forEach(b => b.onclick = () => timeForm('lesson', +b.dataset.tlesson));
+  $view.querySelectorAll('[data-tpause]').forEach(b => b.onclick = () => timeForm('pause', +b.dataset.tpause));
+  document.getElementById('addTime').onclick = () => {
+    const last = S.times[S.times.length - 1], m = toMin(last[1]);
+    const t = n => `${pad(Math.floor(n / 60) % 24)}:${pad(n % 60)}`;
+    S.times.push([t(m), t(m + 45)]); S.timetable.forEach(day => day.push('')); save(); render();
+  };
+  const del = document.getElementById('delTime');
+  if (del) del.onclick = () => { S.times.pop(); S.timetable.forEach(day => day.length = S.times.length); save(); render(); };
+  const finish = () => { S.onboarded = true; ui.tab = 'week'; ui.day = null; save(); render(); window.scrollTo(0, 0); };
+  document.getElementById('skemaDone').onclick = finish;
+  const skip = document.getElementById('skemaSkip');
+  if (skip) skip.onclick = finish;
+}
+
+// Pausen før time nr. i hedder "Spisepause", hvis den er dagens længste (mindst 30 min), ellers "Frikvarter".
+function pauseName(i) {
+  const gaps = S.times.map((t, k) => k ? toMin(t[0]) - toMin(S.times[k-1][1]) : 0);
+  const longest = Math.max(...gaps);
+  return gaps[i] === longest && longest >= 30 ? 'Spisepause' : 'Frikvarter';
+}
+
+// Ret tiden for en time eller en pause. En pause er hullet mellem to timer,
+// så når pausen flyttes, flytter slutningen af timen før og starten af timen efter med.
+function timeForm(kind, i) {
+  const isPause = kind === 'pause';
+  const [s, e] = isPause ? [S.times[i-1][1], S.times[i][0]] : S.times[i];
+  openSheet(`<h3>${isPause ? pauseName(i) : `${i + 1}. time`}</h3>
+    <form id="tf"><div class="row">
+      <div><label for="tS">Starter</label><input id="tS" type="time" required value="${s}"></div>
+      <div><label for="tE">Slutter</label><input id="tE" type="time" required value="${e}"></div></div>
+      <p class="hint">Tiden gælder alle dage.</p><div id="tAlert"></div>
+      <div class="actions"><button type="button" class="btn" id="tCancel">Annullér</button><button class="btn main">Gem</button></div></form>`);
+  document.getElementById('tCancel').onclick = closeSheet;
+  document.getElementById('tf').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const ns = document.getElementById('tS').value, ne = document.getElementById('tE').value;
+    const bad = msg => document.getElementById('tAlert').innerHTML = `<div class="alert">${msg}</div>`;
+    if (toMin(ne) <= toMin(ns)) return bad('Sluttiden skal være efter starttiden.');
+    if (isPause) {
+      if (toMin(ns) <= toMin(S.times[i-1][0])) return bad(`Pausen skal starte efter ${i}. time er begyndt (${clock(S.times[i-1][0])}).`);
+      if (toMin(ne) >= toMin(S.times[i][1])) return bad(`Pausen skal slutte før ${i + 1}. time slutter (${clock(S.times[i][1])}).`);
+      S.times[i-1][1] = ns; S.times[i][0] = ne;
+    } else {
+      if (i > 0 && toMin(ns) < toMin(S.times[i-1][1])) return bad(`Timen kan ikke starte før ${i}. time slutter (${clock(S.times[i-1][1])}).`);
+      if (S.times[i+1] && toMin(ne) > toMin(S.times[i+1][0])) return bad(`Timen kan ikke slutte efter ${i + 2}. time starter (${clock(S.times[i+1][0])}).`);
+      S.times[i] = [ns, ne];
+    }
+    save(); closeSheet(); render();
+  });
+}
+
+// ---------- Formularer (bundark) ----------
+const sheet = document.getElementById('sheet'), body = document.getElementById('sheetBody');
+const openSheet = html => { body.innerHTML = html; sheet.showModal(); };
+const closeSheet = () => sheet.close();
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+function eventForm(ev) {
+  const isNew = !ev;
+  const act = ui.tab === 'fritid';
+  ev = ev || {title:'', cat:'fritid', repeat: act ? 'weekly' : 'once', date: ui.day || ymd(today()), start:'15:00', end:'', note:''};
+  const rep = ev.repeat === 'weekly' ? 'weekly' : 'once';
+  openSheet(`<h3>${isNew ? (act ? 'Ny aktivitet' : 'Ny aftale') : 'Ret'}</h3>
+  <form id="f" autocomplete="off">
+    <label for="fTitle">Hvad skal du?</label><input id="fTitle" name="title" required value="${esc(ev.title)}" placeholder="Fx Håndbold">
+    <label>Hvor tit?</label><div class="seg">${[['once','Kun én gang'],['weekly','Hver uge']].map(([k, v]) =>
+      `<label style="--c:var(--accent)"><input type="radio" name="repeat" value="${k}" ${rep === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>
+    <label for="fDate" id="fDateLbl">${rep === 'weekly' ? 'Første gang' : 'Dato'}</label><input id="fDate" name="date" type="date" required value="${ev.date}">
+    <p class="hint" id="fRepHint" style="margin:4px 0 0"${rep === 'weekly' ? '' : ' hidden'}>Den kommer igen hver ${DAYS[wd(parse(ev.date))]}.${isNew ? '' : ' Ændringer gælder alle uger.'}</p>
+    <label class="check" id="fReplWrap"${rep === 'weekly' ? ' hidden' : ''}><input type="checkbox" name="replacesSchool" id="fRepl" ${ev.replacesSchool ? 'checked' : ''}>
+      <span>Erstatter skoledagen<small>Fx udflugt eller tur. De normale timer vises ikke den dag.</small></span></label>
+    <div class="row"><div><label for="fStart">Starter</label><input id="fStart" name="start" type="time" required value="${ev.start}"></div>
+    <div><label for="fEnd">Slutter <small>(valgfri)</small></label><input id="fEnd" name="end" type="time" value="${ev.end}"></div></div>
+    <label>Hvilken slags?</label><div class="seg">${Object.entries(CATS).map(([k, v]) =>
+      `<label style="--c:var(--${k})"><input type="radio" name="cat" value="${k}" ${ev.cat === k ? 'checked' : ''}><span><span class="dot"></span>${v}</span></label>`).join('')}</div>
+    <label for="fNote">Husk <small>(valgfri)</small></label><input id="fNote" name="note" value="${esc(ev.note)}" placeholder="Fx badetøj">
+    <div id="fAlert"></div>
+    <div class="actions">${isNew ? '' : '<button type="button" class="btn danger" id="del">Slet</button>'}
+      <button type="button" class="btn" id="cancel">Annullér</button><button class="btn main" id="ok">Gem</button></div>
+  </form>`);
+  const f = document.getElementById('f');
+  let forced = false;
+  f.addEventListener('input', () => {
+    const weekly = f.repeat.value === 'weekly', hint = document.getElementById('fRepHint');
+    document.getElementById('fDateLbl').textContent = weekly ? 'Første gang' : 'Dato';
+    hint.hidden = !weekly;
+    document.getElementById('fReplWrap').hidden = weekly;
+    if (weekly && f.date.value) hint.textContent = `Den kommer igen hver ${DAYS[wd(parse(f.date.value))]}.${isNew ? '' : ' Ændringer gælder alle uger.'}`;
+    forced = false; document.getElementById('fAlert').innerHTML = ''; document.getElementById('ok').textContent = 'Gem'; });
+  // Når man sætter flueben: foreslå skolens normale tider og kategorien Skole (kan rettes bagefter).
+  document.getElementById('fRepl').addEventListener('change', e => {
+    if (!e.target.checked || !f.date.value) return;
+    const sh = normalSchoolHours(parse(f.date.value));
+    if (sh && isNew) { f.start.value = sh[0]; f.end.value = sh[1]; }
+    f.querySelector('input[name=cat][value=skole]').checked = true;
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    if (v.end && toMin(v.end) <= toMin(v.start)) { document.getElementById('fAlert').innerHTML = `<div class="alert">Sluttiden skal være efter starttiden.</div>`; return; }
+    const draft = {...ev, ...v, title: v.title.trim(), note: v.note.trim(), id: ev.id || uid(),
+      replacesSchool: v.repeat !== 'weekly' && v.replacesSchool === 'on'};
+    const c = conflicts(draft, ev.id);
+    if (c.length && !forced) {
+      forced = true;
+      document.getElementById('fAlert').innerHTML = `<div class="alert">Pas på: det overlapper med ${c.map(o => `${esc(o.title || o.subject)} (${clock(o.start)}${o.end ? '–' + clock(o.end) : ''})`).join(', ')}. Vil du gemme alligevel?</div>`;
+      document.getElementById('ok').textContent = 'Gem alligevel';
+      return;
+    }
+    S.events = S.events.filter(x => x.id !== draft.id).concat(draft);
+    save(); closeSheet(); render();
+  });
+  document.getElementById('cancel').onclick = closeSheet;
+  const del = document.getElementById('del');
+  if (del) del.onclick = () => removeWithUndo('events', ev, 'Aftalen er slettet');
+}
+
+function hwForm(h) {
+  const isNew = !h;
+  h = h || {subject:'', task:'', amount:'', due: ymd(addDays(today(), 1))};
+  const subs = allSubjects();
+  const custom = h.subject && !subs.includes(h.subject);
+  openSheet(`<h3>${isNew ? 'Ny lektie' : 'Ret lektie'}</h3>
+  <form id="f" autocomplete="off">
+    <label for="fSubj">Fag</label><select id="fSubj" name="subjSel" required>
+      <option value="" disabled ${h.subject ? '' : 'selected'}>Vælg fag</option>
+      ${subs.map(s => `<option ${s === h.subject ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+      <option value="__andet" ${custom ? 'selected' : ''}>Andet fag …</option></select>
+    <input id="fSubjOther" name="subjOther" value="${custom ? esc(h.subject) : ''}" placeholder="Skriv faget" style="margin-top:8px"${custom ? '' : ' hidden'}>
+    <label for="fTask">Hvad skal laves?</label><input id="fTask" name="task" required value="${esc(h.task)}" placeholder="Fx Side 43">
+    <label for="fAmount">Hvor meget? <small>(valgfri)</small></label><input id="fAmount" name="amount" value="${esc(h.amount)}" placeholder="Fx 20 sider eller 30 min">
+    <label for="fDue">Skal være færdig</label><input id="fDue" name="due" type="date" required value="${h.due}">
+    <div class="actions">${isNew ? '' : '<button type="button" class="btn danger" id="del">Slet</button>'}
+      <button type="button" class="btn" id="cancel">Annullér</button><button class="btn main">Gem</button></div>
+  </form>`);
+  const f = document.getElementById('f');
+  f.subjSel.onchange = () => { const o = f.subjOther; o.hidden = f.subjSel.value !== '__andet'; o.required = !o.hidden; if (!o.hidden) o.focus(); };
+  f.subjOther.required = custom;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    const subject = v.subjSel === '__andet' ? (v.subjOther || '').trim() : v.subjSel;
+    if (!subject) { f.subjOther.focus(); return; }
+    const item = {...h, subject, task: v.task.trim(), amount: v.amount.trim(), due: v.due, id: h.id || uid()};
+    S.homework = S.homework.filter(x => x.id !== item.id).concat(item);
+    save(); closeSheet(); render();
+  });
+  document.getElementById('cancel').onclick = closeSheet;
+  const del = document.getElementById('del');
+  if (del) del.onclick = () => removeWithUndo('homework', h, 'Lektien er slettet');
+}
+
+function settingsForm() {
+  openSheet(`<h3>Indstillinger</h3>
+    <label for="sName">Dit navn</label><input id="sName" value="${esc(S.name)}" maxlength="20">
+    <label>Baggrund</label><div class="swatches">${BGS.map(([k, n, c]) =>
+      `<button type="button" class="sw" data-bg="${k}" aria-pressed="${S.bg === k}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
+    <div class="actions"><button type="button" class="btn" id="editSkema">Ret mit skema</button></div>
+    <p class="hint">Alt gemmes kun på denne telefon. Du har ingen konto, og ingen andre kan se dine ting.</p>
+    <div class="actions"><button type="button" class="btn" id="clear">Slet alle aftaler og lektier</button><button type="button" class="btn" id="reset">Start helt forfra</button></div>
+    <div class="actions" style="margin-top:10px"><button type="button" class="btn main" id="done">Færdig</button></div>`);
+  document.getElementById('editSkema').onclick = () => { closeSheet(); ui.tab = 'skema'; ui.day = null; render(); window.scrollTo(0, 0); };
+  const clear = document.getElementById('clear');
+  clear.onclick = () => {
+    if (clear.dataset.sure) { S.events = []; S.homework = []; save(); closeSheet(); ui.day = null; render(); return; }
+    clear.dataset.sure = '1'; clear.textContent = 'Alle aftaler og lektier slettes. Tryk igen';
+  };
+  document.getElementById('sName').oninput = e => { S.name = e.target.value.trim(); save(); render(); };
+  body.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+    S.bg = b.dataset.bg; save(); render();
+    body.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  const reset = document.getElementById('reset');
+  reset.onclick = () => {
+    if (reset.dataset.sure) { S = fresh(); ui = {...ui, tab:'week', day:null, introStep:1}; save(); closeSheet(); render(); return; }
+    reset.dataset.sure = '1'; reset.textContent = 'Alt slettes, også skemaet. Tryk igen';
+  };
+  document.getElementById('done').onclick = closeSheet;
+}
+
+// ---------- Slet med fortryd ----------
+let undoTimer;
+function removeWithUndo(list, item, msg) {
+  S[list] = S[list].filter(x => x.id !== item.id);
+  save(); closeSheet(); render();
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.hidden = false;
+  document.getElementById('toastUndo').onclick = () => { S[list].push(item); save(); render(); toast.hidden = true; };
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => toast.hidden = true, 6000);
+}
+
+// ---------- Klik ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-week],[data-day],[data-back],[data-tab],[data-edit-ev],[data-edit-hw]');
+  if (!el) return;
+  if (el.dataset.week !== undefined) { const n = +el.dataset.week; ui.weekStart = n === 0 ? mondayOf(new Date()) : addDays(ui.weekStart, n*7); }
+  else if (el.dataset.day) ui.day = el.dataset.day;
+  else if (el.dataset.back !== undefined) ui.day = null;
+  else if (el.dataset.tab) { ui.tab = el.dataset.tab; ui.day = null; }
+  else if (el.dataset.editEv) return eventForm(S.events.find(x => x.id === el.dataset.editEv));
+  else if (el.dataset.editHw) return hwForm(S.homework.find(x => x.id === el.dataset.editHw));
+  render(); window.scrollTo(0, 0);
+});
+document.getElementById('fab').onclick = () => ui.tab === 'hw' ? hwForm() : eventForm();
+document.getElementById('openSettings').onclick = settingsForm;
+
+save();
+render();
+
+// Gør appen installérbar og brugbar uden net (virker kun, når den ligger på en rigtig webadresse)
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
