@@ -176,6 +176,7 @@ body.focus .wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 {
 // ---------- Små hjælpere ----------
 const KEY = 'min-uge-v1';
+const VERSION = '1.2 (knap over menu)';   // ret dette tal ved hver ny version, så man kan se den under tandhjulet
 const SUBJECTS = ['Dansk','Matematik','Engelsk','Tysk','Fransk','Natur/teknologi','Historie','Kristendom','Samfundsfag','Billedkunst','Musik','Idræt','Madkundskab','Håndværk og design','Klassens tid'];
 const DAYS = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
 const MONTHS = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
@@ -589,7 +590,7 @@ function settingsForm() {
     <label>Baggrund</label><div class="swatches">${BGS.map(([k, n, c]) =>
       `<button type="button" class="sw" data-bg="${k}" aria-pressed="${S.bg === k}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
     <div class="actions"><button type="button" class="btn" id="editSkema">Ret mit skema</button></div>
-    <p class="hint">Alt gemmes kun på denne telefon. Du har ingen konto, og ingen andre kan se dine ting.</p>
+    <p class="hint">Alt gemmes kun på denne telefon. Du har ingen konto, og ingen andre kan se dine ting.<br>Version ${VERSION}</p>
     <div class="actions"><button type="button" class="btn" id="clear">Slet alle aftaler og lektier</button><button type="button" class="btn" id="reset">Start helt forfra</button></div>
     <div class="actions" style="margin-top:10px"><button type="button" class="btn main" id="done">Færdig</button></div>`);
   document.getElementById('editSkema').onclick = () => { closeSheet(); ui.tab = 'skema'; ui.day = null; render(); window.scrollTo(0, 0); };
@@ -638,8 +639,22 @@ document.addEventListener('click', e => {
 document.getElementById('fab').onclick = () => ui.tab === 'hw' ? hwForm() : eventForm();
 document.getElementById('openSettings').onclick = settingsForm;
 
+// Den lilla knap og "Fortryd"-beskeden lægger sig altid lige over bundmenuen,
+// uanset hvor høj menuen er på den enkelte telefon (fx iPhones med hjemmestreg).
+const navEl = document.querySelector('nav');
+function placeFloating() {
+  const h = navEl.getBoundingClientRect().height;
+  if (!h) return;
+  document.getElementById('fab').style.bottom = (h + 14) + 'px';
+  document.getElementById('toast').style.bottom = (h + 80) + 'px';
+}
+try { new ResizeObserver(placeFloating).observe(navEl, {box: 'border-box'}); } catch (e) {}
+window.addEventListener('resize', placeFloating);
+window.addEventListener('orientationchange', () => setTimeout(placeFloating, 300));
+
 save();
 render();
+placeFloating();
 
 // Gør appen installérbar og brugbar uden net (virker kun, når den ligger på en rigtig webadresse)
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
